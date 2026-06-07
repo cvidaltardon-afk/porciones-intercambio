@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Porciones de Intercambio</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a1a1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Porciones">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --border: #e8e4dc;
+    --text: #1a1a1a;
+    --muted: #888;
+    --c1: #2d6a4f; /* cereales */
+    --c2: #8b3a2a; /* proteinas */
+    --c3: #d4700a; /* frutas */
+    --c4: #3a7a3a; /* verduras */
+    --c5: #5a7ab5; /* lacteos */
+    --c6: #7a5ab5; /* lipidos */
+    --c7: #8a6a3a; /* grasas */
+    --c8: #b54a4a; /* azucar */
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; font-size:13px; padding-bottom:40px; }
+
+  header {
+    background:#1a1a1a; color:white; padding:18px 16px 14px;
+    position:sticky; top:0; z-index:50;
+  }
+  header h1 { font-family:'Syne',sans-serif; font-size:22px; font-weight:800; }
+  header p { font-size:11px; color:#777; margin-top:3px; }
+
+  /* NAV */
+  .nav { display:flex; padding:10px 12px; gap:6px; overflow-x:auto; scrollbar-width:none; background:#1a1a1a; border-bottom:2px solid #333; }
+  .nav::-webkit-scrollbar { display:none; }
+  .nav-btn { flex-shrink:0; padding:6px 12px; border-radius:20px; font-size:11px; font-weight:600; border:none; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; white-space:nowrap; background:#2a2a2a; color:#888; }
+  .nav-btn.active { color:#1a1a1a; }
+
+  .screen { display:none; padding:12px; }
+  .screen.active { display:block; }
+
+  /* GROUP HEADER */
+  .group-hdr {
+    display:flex; align-items:center; gap:10px;
+    padding:12px 14px; border-radius:10px 10px 0 0; color:white;
+    margin-bottom:0;
+  }
+  .group-hdr h2 { font-family:'Syne',sans-serif; font-size:16px; font-weight:800; letter-spacing:0.5px; }
+  .group-hdr .icon { font-size:20px; }
+  .group-desc { font-size:11px; opacity:0.8; margin-top:2px; }
+
+  /* TABLE */
+  .group-card { border-radius:0 0 10px 10px; overflow:hidden; margin-bottom:14px; border:1px solid var(--border); border-top:none; }
+  table { width:100%; border-collapse:collapse; background:var(--surface); }
+  thead { }
+  th { padding:8px 10px; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:1px; text-align:left; color:var(--muted); background:#f9f8f5; border-bottom:1px solid var(--border); }
+  th:last-child { text-align:right; }
+  td { padding:9px 10px; border-bottom:1px solid var(--border); font-size:12px; vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:nth-child(even) td { background:#fafaf8; }
+  td:first-child { font-weight:500; }
+  td:last-child { text-align:right; font-family:'DM Mono',monospace; font-size:11px; font-weight:600; color:var(--muted); white-space:nowrap; }
+  td.medida { color:var(--muted); font-size:11px; }
+
+  /* Sub-headers inside table */
+  .sub-hdr td { background:#f3f1ec !important; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--muted); padding:6px 10px; }
+
+  /* Note boxes */
+  .note { border-radius:8px; padding:10px 12px; font-size:11px; line-height:1.6; margin-bottom:14px; }
+  .note strong { font-weight:700; display:block; margin-bottom:2px; font-size:10px; text-transform:uppercase; letter-spacing:0.5px; }
+
+  /* LIBRE badge */
+  .libre-badge { display:inline-block; background:#e8f5ef; color:var(--c4); font-size:9px; font-weight:800; padding:2px 6px; border-radius:8px; letter-spacing:0.5px; text-transform:uppercase; margin-left:4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Porciones de Intercambio</h1>
+  <p>Resumen · Plan Francisca Allende · 1 porción por alimento</p>
+</header>
+
+<div class="nav">
+  <button class="nav-btn active" style="background:#2d6a4f;color:white" onclick="show('cereales','#2d6a4f')">🌾 Cereales</button>
+  <button class="nav-btn" onclick="show('proteinas','#8b3a2a')">🥩 Proteínas</button>
+  <button class="nav-btn" onclick="show('frutas','#d4700a')">🍊 Frutas</button>
+  <button class="nav-btn" onclick="show('verduras','#3a7a3a')">🥬 Verduras</button>
+  <button class="nav-btn" onclick="show('lacteos','#5a7ab5')">🥛 Lácteos</button>
+  <button class="nav-btn" onclick="show('lipidos','#7a5ab5')">🥑 Lípidos</button>
+  <button class="nav-btn" onclick="show('grasas','#8a6a3a')">🫒 Grasas</button>
+  <button class="nav-btn" onclick="show('azucar','#b54a4a')">🍬 Azúcar</button>
+</div>
+
+<!-- ═══ CEREALES ═══ -->
+<div class="screen active" id="sc-cereales">
+  <div class="group-hdr" style="background:var(--c1)">
+    <span class="icon">🌾</span>
+    <div><h2>Cereales / Carbohidratos</h2><div class="group-desc">Cereales, pastas, papa, panes y galletas</div></div>
+  </div>
+  <div class="group-card">
+    <table>
+      <thead><tr><th>Alimento</th><th>Medida casera</th><th>Gramos</th></tr></thead>
+      <tbody>
+        <tr class="sub-hdr"><td colspan="3">Cocidos</td></tr>
+        <tr><td>Arroz cocido</td><td class="medida">¾ taza</td><td>100g</td></tr>
+        <tr><td>Fideos cocidos</td><td class="medida">¾ taza</td><td>120g</td></tr>
+        <tr><td>Papa cocida</td><td class="medida">1 unidad regular</td><td>150g</td></tr>
+        <tr><td>Puré</td><td class="medida">6 cucharadas</td><td>150g</td></tr>
+        <tr><td>Cus cus cocido</td><td class="medida">1 taza</td><td>150g</td></tr>
+        <tr><td>Quinoa cocida</td><td class="medida">¾ taza</td><td>110g</td></tr>
+        <tr><td>Fajita</td><td class="medida">2 unidades medianas</td><td>70g</td></tr>
+        <tr><td>Choclo cocido</td><td class="medida">1 taza</td><td>160g</td></tr>
+        <tr><td>Mote cocido</td><td class="medida">¾ taza</td><td>100g</td></tr>
+        <tr class="sub-hdr"><td colspan="3">Crudos</td></tr>
+        <tr><td>Arroz crudo</td><td class="medida">¼ taza</td><td>40g</td></tr>
+        <tr><td>Fideos crudos</td><td class="medida">½ taza</td><td>40g</td></tr>
+        <tr><td>Quinoa cruda</td><td class="medida">¼ taza</td><td>40g</td></tr>
+        <tr><td>Harina</td><td class="medida">½ taza</td><td>50g</td></tr>
+        <tr><td>Maicena</td><td class="medida">¼ taza</td><td>30g</td></tr>
+        <tr><td>Sémola</td><td class="medida">¼ taza</td><td>40g</td></tr>
+        <tr><td>Papa camote</td><td class="medida">1 unidad grande</td><td>150g</td></tr>
+        <tr class="sub-hdr"><td colspan="3">Panes y galletas</td></tr>
+        <tr><td>Pan de molde</td><td class="medida">2 rebanadas</td><td>60g</td></tr>
+        <tr><td>Pan batido</td><td class="medida">½ unidad</td><td>50g</td></tr>
+        <tr><td>Pan hallulla</td><td class="medida">½ unidad</td><td>50g</td></tr>
+        <tr><td>Pan pita</td><td class="medida">1 unidad</td><td>50g</td></tr>
+        <tr><td>Pan amasado</td><td class="medida">¼ unidad</td><td>50g</td></tr>
+        <tr><td>Galletas salvado</td><td class="medida">6 unidades</td><td>40g</td></tr>
+        <tr><td>Galletas de arroz</td><td class="medida">5 unidades</td><td>35g</td></tr>
+        <tr class="sub-hdr"><td colspan="3">Cereales de desayuno</td></tr>
+        <tr><td>Avena</td><td class="medida">½ taza</td><td>40g</td></tr>
+        <tr><td>Granola</td><td class="medida">½ taza</td><td>35g</td></tr>
+        <tr><td>Cereales desayuno</td><td class="medida">¾ taza</td><td>40g</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ PROTEÍNAS ═══ -->
+<div class="screen" id="sc-proteinas">
+  <div class="group-hdr" style="background:var(--c2)">
+    <span class="icon">🥩</span>
+    <div><h2>Proteínas</h2><div class="group-desc">Carnes, pescados, mariscos, huevos y leguminosas</div></div>
+  </div>
+  <div class="group-card">
+    <table>
+      <thead><tr><th>Alimento</th><th>Medida casera</th><th>Gramos</th></tr></thead>
+      <tbody>
+        <tr class="sub-hdr"><td colspan="3">Carnes</td></tr>
+        <tr><td>Carne vacuno</td><td class="medida">1 trozo 6×6×1 (palma)</td><td>50g</td></tr>
+        <tr><td>Pollo</td><td class="medida">1 trozo 6×6×1 (palma)</td><td>50g</td></tr>
+        <tr><td>Pavo</td><td class="medida">1 trozo 6×6×1 (palma)</td><td>50g</td></tr>
+        <tr><td>Pescado fresco</td><td class="medida">1 trozo 10×6×1 (mano)</td><td>80g</td></tr>
+        <tr class="sub-hdr"><td colspan="3">Pescados y mariscos</td></tr>
+        <tr><td>Atún enlatado</td><td class="medida">½ lata</td><td>60g</td></tr>
+        <tr><td>Camarones</td><td class="medida">½ taza</td><td>70g</td></tr>
+        <tr><td>Choritos</td><td class="medida">6 unidades</td><td>60g</td></tr>
+        <tr><td>Machas</td><td class="medida">5 unidades</td><td>60g</td></tr>
+        <tr><td>Jaiba</td><td class="medida">⅓ taza</td><td>60g</td></tr>
+        <tr><td>Ostras</td><td class="medida">8 unidades</td><td>70g</td></tr>
+        <tr><td>Almejas</td><td class="medida">6 unidades</td><td>60g</td></tr>
+        <tr><td>Piure</td><td class="medida">6 lenguas</td><td>100g</td></tr>
+        <tr><td>Locos</td><td class="medida">1 unidad</td><td>60g</td></tr>
+        <tr class="sub-hdr"><td colspan="3">Embutidos</td></tr>
+        <tr><td>Jamón</td><td class="medida">1 lámina</td><td>50g</td></tr>
+        <tr><td>Salame</td><td class="medida">3 tajadas</td><td>60g</td></tr>
+        <tr><td>Vienesa</td><td class="medida">2 unidades</td><td>80g</td></tr>
+        <tr class="sub-hdr"><td colspan="3">Huevos</td></tr>
+        <tr><td>Huevo entero</td><td class="medida">1½ unidades</td><td>80g</td></tr>
+        <tr><td>Clara de huevo</td><td class="medida">4 unidades</td><td>80g</td></tr>
+        <tr class="sub-hdr"><td colspan="3">Leguminosas ⚠️ 1P + 1C</td></tr>
+        <tr><td>Lentejas cocidas</td><td class="medida">¾ taza</td><td>130g</td></tr>
+        <tr><td>Porotos cocidos</td><td class="medida">¾ taza</td><td>130g</td></tr>
+        <tr><td>Garbanzos cocidos</td><td class="medida">¾ taza</td><td>130g</td></tr>
+        <tr><td>Legumbres guisadas</td><td class="medida">1 taza</td><td>180g</td></tr>
+        <tr><td>Humus</td><td class="medida">¾ taza</td><td>150g</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note" style="background:#fdf0ed; border-left:3px solid var(--c2)">
+    <strong>⚠️ Leguminosas cuentan doble</strong>
+    1 porción de legumbres = 1 porción de Proteína + 1 porción de Carbohidrato. Descontarlo del total de ambos grupos al planificar el menú.
+  </div>
+</div>
+
+<!-- ═══ FRUTAS ═══ -->
+<div class="screen" id="sc-frutas">
+  <div class="group-hdr" style="background:var(--c3)">
+    <span class="icon">🍊</span>
+    <div><h2>Frutas</h2><div class="group-desc">Frescas, secas y zumos · 1 porción</div></div>
+  </div>
+  <div class="group-card">
+    <table>
+      <thead><tr><th>Alimento</th><th>Medida casera</th><th>Gramos</th></tr></thead>
+      <tbody>
+        <tr class="sub-hdr"><td colspan="3">Frutas frescas</td></tr>
+        <tr><td>Manzana</td><td class="medida">1 unidad</td><td>100g</td></tr>
+        <tr><td>Pera</td><td class="medida">1 unidad</td><td>100g</td></tr>
+        <tr><td>Naranja</td><td class="medida">1 unidad</td><td>120g</td></tr>
+        <tr><td>Plátano</td><td class="medida">½ unidad</td><td>60g</td></tr>
+        <tr><td>Kiwi</td><td class="medida">2 unidades</td><td>100g</td></tr>
+        <tr><td>Mandarina</td><td class="medida">2 unidades</td><td>100g</td></tr>
+        <tr><td>Durazno</td><td class="medida">1 unidad</td><td>150g</td></tr>
+        <tr><td>Damasco</td><td class="medida">3 unidades</td><td>120g</td></tr>
+        <tr><td>Ciruela</td><td class="medida">3 unidades</td><td>110g</td></tr>
+        <tr><td>Frutilla</td><td class="medida">1 taza</td><td>130g</td></tr>
+        <tr><td>Arándano</td><td class="medida">1 taza</td><td>90g</td></tr>
+        <tr><td>Frambuesa</td><td class="medida">1 taza</td><td>130g</td></tr>
+        <tr><td>Mora</td><td class="medida">½ taza</td><td>120g</td></tr>
+        <tr><td>Piña</td><td class="medida">¾ taza</td><td>120g</td></tr>
+        <tr><td>Sandía</td><td class="medida">1 taza</td><td>200g</td></tr>
+        <tr><td>Melón</td><td class="medida">1 taza</td><td>180g</td></tr>
+        <tr><td>Mango</td><td class="medida">1 taza</td><td>100g</td></tr>
+        <tr><td>Cerezas</td><td class="medida">15 unidades</td><td>90g</td></tr>
+        <tr><td>Uvas</td><td class="medida">10 unidades</td><td>90g</td></tr>
+        <tr><td>Pepino dulce</td><td class="medida">½ unidad</td><td>240g</td></tr>
+        <tr><td>Chirimoya</td><td class="medida">¼ unidad</td><td>90g</td></tr>
+        <tr><td>Granada</td><td class="medida">½ unidad</td><td>80g</td></tr>
+        <tr><td>Tuna</td><td class="medida">2 unidades</td><td>150g</td></tr>
+        <tr><td>Nispero</td><td class="medida">7 unidades</td><td>120g</td></tr>
+        <tr><td>Papaya</td><td class="medida">3 unidades</td><td>400g</td></tr>
+        <tr><td>Caqui</td><td class="medida">1 unidad</td><td>90g</td></tr>
+        <tr class="sub-hdr"><td colspan="3">Frutas secas y zumos</td></tr>
+        <tr><td>Pasas</td><td class="medida">20 unidades</td><td>20g</td></tr>
+        <tr><td>Dátiles</td><td class="medida">3 unidades</td><td>30g</td></tr>
+        <tr><td>Huesillos</td><td class="medida">2 unidades</td><td>25g</td></tr>
+        <tr><td>Higos</td><td class="medida">12 unidades</td><td>80g</td></tr>
+        <tr><td>Lúcuma pasta</td><td class="medida">2 cucharadas</td><td>50g</td></tr>
+        <tr><td>Jugo de fruta</td><td class="medida">¾ taza</td><td>150g</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ VERDURAS ═══ -->
+<div class="screen" id="sc-verduras">
+  <div class="group-hdr" style="background:var(--c4)">
+    <span class="icon">🥬</span>
+    <div><h2>Verduras</h2><div class="group-desc">Generales (medir) + Libre consumo (sin límite)</div></div>
+  </div>
+  <div class="group-card">
+    <table>
+      <thead><tr><th>Alimento</th><th>Medida casera</th><th>Gramos</th></tr></thead>
+      <tbody>
+        <tr class="sub-hdr"><td colspan="3">Verduras generales — medir porción</td></tr>
+        <tr><td>Betarraga cocida</td><td class="medida">½ taza</td><td>90g</td></tr>
+        <tr><td>Zanahoria cocida</td><td class="medida">1 taza</td><td>50g</td></tr>
+        <tr><td>Zanahoria cruda</td><td class="medida">½ taza</td><td>50g</td></tr>
+        <tr><td>Betarraga cruda</td><td class="medida">1 taza</td><td>130g</td></tr>
+        <tr><td>Tomate</td><td class="medida">1 unidad</td><td>120g</td></tr>
+        <tr><td>Cebolla cruda</td><td class="medida">¾ taza</td><td>60g</td></tr>
+        <tr><td>Brócoli cocido</td><td class="medida">1 taza</td><td>100g</td></tr>
+        <tr><td>Coliflor cocida</td><td class="medida">1 taza</td><td>110g</td></tr>
+        <tr><td>Espinaca cocida</td><td class="medida">½ taza</td><td>130g</td></tr>
+        <tr><td>Acelga cocida</td><td class="medida">½ taza</td><td>110g</td></tr>
+        <tr><td>Champiñones cocidos</td><td class="medida">¾ taza</td><td>100g</td></tr>
+        <tr><td>Espárrago cocido</td><td class="medida">5 unidades</td><td>100g</td></tr>
+        <tr><td>Alcachofa cocida</td><td class="medida">1 unidad</td><td>50g</td></tr>
+        <tr><td>Berenjena cocida</td><td class="medida">1½ taza</td><td>100g</td></tr>
+        <tr><td>Zapallo italiano cocido</td><td class="medida">1 taza</td><td>150g</td></tr>
+        <tr><td>Zapallo amarillo cocido</td><td class="medida">½ taza</td><td>70g</td></tr>
+        <tr><td>Porotos verdes</td><td class="medida">¾ taza</td><td>70g</td></tr>
+        <tr><td>Repollitos de Bruselas</td><td class="medida">½ taza</td><td>100g</td></tr>
+        <tr><td>Salsa de tomate</td><td class="medida">2 cucharadas</td><td>30g</td></tr>
+        <tr class="sub-hdr"><td colspan="3">Verduras de libre consumo <span class="libre-badge">LIBRE</span></td></tr>
+        <tr><td>Lechuga</td><td class="medida">1 taza</td><td>50g</td></tr>
+        <tr><td>Espinaca cruda</td><td class="medida">1 taza</td><td>50g</td></tr>
+        <tr><td>Acelga cruda</td><td class="medida">1 taza</td><td>50g</td></tr>
+        <tr><td>Pepino</td><td class="medida">1 taza</td><td>100g</td></tr>
+        <tr><td>Pimentón rojo/verde</td><td class="medida">½ taza</td><td>60g</td></tr>
+        <tr><td>Zapallito italiano crudo</td><td class="medida">1 taza</td><td>100g</td></tr>
+        <tr><td>Apio</td><td class="medida">1 taza</td><td>70g</td></tr>
+        <tr><td>Achicoria</td><td class="medida">1 taza</td><td>50g</td></tr>
+        <tr><td>Repollo</td><td class="medida">1 taza</td><td>50g</td></tr>
+        <tr><td>Rabanito</td><td class="medida">5 unidades</td><td>50g</td></tr>
+        <tr><td>Cochayuyo</td><td class="medida">2 ramas</td><td>25g</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note" style="background:#e8f5ef; border-left:3px solid var(--c4)">
+    <strong>✅ Libre consumo</strong>
+    Las verduras de la sección inferior (lechuga, pepino, pimentón, zapallito crudo, etc.) se pueden consumir sin límite de cantidad. No cuentan como porción en el plan.
+  </div>
+</div>
+
+<!-- ═══ LÁCTEOS ═══ -->
+<div class="screen" id="sc-lacteos">
+  <div class="group-hdr" style="background:var(--c5)">
+    <span class="icon">🥛</span>
+    <div><h2>Lácteos</h2><div class="group-desc">Altos, medios y bajos en grasa · 1 porción</div></div>
+  </div>
+  <div class="group-card">
+    <table>
+      <thead><tr><th>Alimento</th><th>Medida casera</th><th>Gramos</th></tr></thead>
+      <tbody>
+        <tr class="sub-hdr"><td colspan="3">Altos en grasa</td></tr>
+        <tr><td>Leche entera líquida</td><td class="medida">1 taza</td><td>200cc</td></tr>
+        <tr><td>Leche entera en polvo</td><td class="medida">2 cdas. colmadas</td><td>20g</td></tr>
+        <tr><td>Yogurt natural</td><td class="medida">1 unidad</td><td>150g</td></tr>
+        <tr><td>Queso chanco/gauda</td><td class="medida">½ lámina</td><td>20g</td></tr>
+        <tr><td>Queso cheddar</td><td class="medida">½ lámina</td><td>20g</td></tr>
+        <tr><td>Queso de cabra</td><td class="medida">½ lámina</td><td>25g</td></tr>
+        <tr><td>Queso parmesano</td><td class="medida">3 cucharadas</td><td>15g</td></tr>
+        <tr><td>Quesos untables</td><td class="medida">2 cucharadas</td><td>25g</td></tr>
+        <tr><td>Queso crema</td><td class="medida">3 cucharadas</td><td>20g</td></tr>
+        <tr><td>Leche evaporada</td><td class="medida">½ taza</td><td>80cc</td></tr>
+        <tr class="sub-hdr"><td colspan="3">Medios en grasa</td></tr>
+        <tr><td>Leche descremada</td><td class="medida">1 taza</td><td>200cc</td></tr>
+        <tr><td>Leche descremada en polvo</td><td class="medida">2 cdas. colmadas</td><td>20g</td></tr>
+        <tr><td>Yogurt batido</td><td class="medida">1 unidad</td><td>175g</td></tr>
+        <tr><td>Queso ricotta</td><td class="medida">3 cucharadas</td><td>60g</td></tr>
+        <tr><td>Quesillo</td><td class="medida">1 rodela 3cm</td><td>60g</td></tr>
+        <tr class="sub-hdr"><td colspan="3">Bajos en grasa</td></tr>
+        <tr><td>Leche descremada líquida</td><td class="medida">1 taza</td><td>200cc</td></tr>
+        <tr><td>Leche cultivada descremada</td><td class="medida">1 taza</td><td>200cc</td></tr>
+        <tr><td>Yogurt descremado</td><td class="medida">1 unidad</td><td>170g</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ LÍPIDOS ═══ -->
+<div class="screen" id="sc-lipidos">
+  <div class="group-hdr" style="background:var(--c6)">
+    <span class="icon">🥑</span>
+    <div><h2>Alimentos Ricos en Lípidos (ARL)</h2><div class="group-desc">Grasas saludables · 1 porción</div></div>
+  </div>
+  <div class="group-card">
+    <table>
+      <thead><tr><th>Alimento</th><th>Medida casera</th><th>Gramos</th></tr></thead>
+      <tbody>
+        <tr><td>Palta</td><td class="medida">½ unidad regular</td><td>90g</td></tr>
+        <tr><td>Nuez</td><td class="medida">5 unidades (10 mariposas)</td><td>25g</td></tr>
+        <tr><td>Almendra</td><td class="medida">26 unidades</td><td>25g</td></tr>
+        <tr><td>Avellana</td><td class="medida">50 unidades</td><td>30g</td></tr>
+        <tr><td>Castañas de cajú</td><td class="medida">22 unidades</td><td>60g</td></tr>
+        <tr><td>Maní / mantequilla de maní</td><td class="medida">30 unidades / 2 cditas.</td><td>30g</td></tr>
+        <tr><td>Pistacho</td><td class="medida">40 unidades</td><td>40g</td></tr>
+        <tr><td>Aceituna</td><td class="medida">10 unidades</td><td>110g</td></tr>
+        <tr><td>Semilla de chía/linaza</td><td class="medida">4 cucharadas rasas</td><td>40g</td></tr>
+        <tr><td>Semilla de zapallo</td><td class="medida">1 cucharada rasa</td><td>30g</td></tr>
+        <tr><td>Semilla de maravilla</td><td class="medida">2 cucharadas rasas</td><td>30g</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note" style="background:#f3f0fa; border-left:3px solid var(--c6)">
+    <strong>💡 En el plan</strong>
+    La palta del plan (¼ unidad = ~45g) equivale a ½ porción ARL. Las 5 aceitunas de algunas oncenas equivalen también a ½ porción ARL. El plan indica ½ARL en desayuno y ½ARL en once.
+  </div>
+</div>
+
+<!-- ═══ GRASAS ═══ -->
+<div class="screen" id="sc-grasas">
+  <div class="group-hdr" style="background:var(--c7)">
+    <span class="icon">🫒</span>
+    <div><h2>Grasas y Aceites</h2><div class="group-desc">Consumo reducido · 1 porción</div></div>
+  </div>
+  <div class="group-card">
+    <table>
+      <thead><tr><th>Alimento</th><th>Medida casera</th><th>Gramos</th></tr></thead>
+      <tbody>
+        <tr><td>Aceite oliva/maravilla/canola</td><td class="medida">4 cucharaditas</td><td>20g</td></tr>
+        <tr><td>Mantequilla</td><td class="medida">4 cucharaditas</td><td>25g</td></tr>
+        <tr><td>Margarina</td><td class="medida">4 cucharaditas</td><td>25g</td></tr>
+        <tr><td>Manteca vegetal</td><td class="medida">2 cucharadas</td><td>20g</td></tr>
+        <tr><td>Mayonesa</td><td class="medida">1 cucharada</td><td>30g</td></tr>
+        <tr><td>Crema espesa</td><td class="medida">4 cucharadas</td><td>70g</td></tr>
+        <tr><td>Crema chantilly</td><td class="medida">4 cucharadas</td><td>50g</td></tr>
+        <tr><td>Tocino</td><td class="medida">1½ tajada</td><td>30g</td></tr>
+        <tr><td>Paté</td><td class="medida">2 cucharadas</td><td>40g</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note" style="background:#f5f0e8; border-left:3px solid var(--c7)">
+    <strong>⚠️ En el plan: solo ½ porción/día</strong>
+    El plan indica usar solo 2 cucharaditas de aceite (10g) para cocinar y aliñar ensaladas durante todo el día. Equivale a ½ porción de Grasas y Aceites.
+  </div>
+</div>
+
+<!-- ═══ AZÚCAR ═══ -->
+<div class="screen" id="sc-azucar">
+  <div class="group-hdr" style="background:var(--c8)">
+    <span class="icon">🍬</span>
+    <div><h2>Azúcar</h2><div class="group-desc">De mesa y en procesados · consumo reducido</div></div>
+  </div>
+  <div class="group-card">
+    <table>
+      <thead><tr><th>Alimento</th><th>Medida casera</th><th>Gramos</th></tr></thead>
+      <tbody>
+        <tr class="sub-hdr"><td colspan="3">De mesa</td></tr>
+        <tr><td>Azúcar blanca/rubia</td><td class="medida">1 cucharadita</td><td>5g</td></tr>
+        <tr><td>Miel de abeja/palma</td><td class="medida">1 cucharadita</td><td>5g</td></tr>
+        <tr><td>Mermeladas</td><td class="medida">1 cucharadita</td><td>10g</td></tr>
+        <tr><td>Dulce de membrillo</td><td class="medida">1 cucharadita</td><td>10g</td></tr>
+        <tr><td>Manjar</td><td class="medida">1 cucharadita</td><td>10g</td></tr>
+        <tr><td>Jugo en polvo</td><td class="medida">1 cucharadita</td><td>5g</td></tr>
+        <tr class="sub-hdr"><td colspan="3">En procesados</td></tr>
+        <tr><td>Bebidas gaseosas</td><td class="medida">¼ taza</td><td>50g</td></tr>
+        <tr><td>Jugo néctar</td><td class="medida">¼ taza</td><td>50g</td></tr>
+        <tr><td>Helados</td><td class="medida">1 unidad</td><td>80g</td></tr>
+        <tr><td>Masas dulces</td><td class="medida">1 trozo pequeño</td><td>50g</td></tr>
+        <tr><td>Pulpa de frutas</td><td class="medida">1 taza</td><td>50g</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note" style="background:#fdf0f0; border-left:3px solid var(--c8)">
+    <strong>⚠️ No está incluido en el plan</strong>
+    El azúcar y los procesados no aparecen en el plan de Francisca. Esta tabla es solo referencia para saber cuánto equivale cada alimento si eventualmente se consume.
+  </div>
+</div>
+
+<script>
+  // PWA: Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(r => console.log('SW listo:', r.scope))
+        .catch(e => console.log('SW error:', e));
+    });
+  }
+
+  function show(id, color) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => { b.style.background = '#2a2a2a'; b.style.color = '#888'; });
+    document.getElementById('sc-' + id).classList.add('active');
+    event.target.style.background = color;
+    event.target.style.color = 'white';
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>

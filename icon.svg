@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Background -->
+  <rect width="512" height="512" rx="80" fill="#f7f5f0"/>
+
+  <!-- Plate circle -->
+  <circle cx="256" cy="270" r="155" fill="white" stroke="#e8e4dc" stroke-width="10"/>
+  <circle cx="256" cy="270" r="130" fill="none" stroke="#e8e4dc" stroke-width="4"/>
+
+  <!-- Food group wedges (4 quarters representing the food groups) -->
+  <!-- Green - verduras -->
+  <path d="M256 270 L256 145 A125 125 0 0 1 364 207 Z" fill="#2d6a4f" opacity="0.85"/>
+  <!-- Orange - frutas -->
+  <path d="M256 270 L364 207 A125 125 0 0 1 364 333 Z" fill="#d4700a" opacity="0.85"/>
+  <!-- Red - proteinas -->
+  <path d="M256 270 L364 333 A125 125 0 0 1 148 333 Z" fill="#8b3a2a" opacity="0.85"/>
+  <!-- Yellow - cereales -->
+  <path d="M256 270 L148 333 A125 125 0 0 1 256 145 Z" fill="#e8c23a" opacity="0.85"/>
+
+  <!-- Center white circle -->
+  <circle cx="256" cy="270" r="50" fill="white"/>
+
+  <!-- Center icon - fork & knife simplified -->
+  <line x1="244" y1="248" x2="244" y2="292" stroke="#888" stroke-width="5" stroke-linecap="round"/>
+  <line x1="256" y1="248" x2="256" y2="292" stroke="#888" stroke-width="5" stroke-linecap="round"/>
+  <line x1="268" y1="248" x2="268" y2="292" stroke="#888" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Top label -->
+  <rect x="156" y="90" width="200" height="38" rx="8" fill="#1a1a1a"/>
+  <text x="256" y="115" font-family="Arial" font-size="16" font-weight="900" fill="white" text-anchor="middle" letter-spacing="1">PORCIONES</text>
+</svg>
